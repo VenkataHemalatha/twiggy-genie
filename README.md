@@ -1,51 +1,276 @@
 # Twiggy Genie
 
-### AI-Powered Food Commerce Platform with Model Context Protocol (MCP)
+AI-powered food commerce through conversational interfaces and the Model Context Protocol (MCP).
 
-Twiggy Genie is an AI-native food ordering platform that enables users to discover restaurants, explore menus, manage carts, place orders and track deliveries through natural-language conversations and external MCP-compatible AI assistants.
+## Overview
 
-## Project Objectives
+Twiggy Genie is an AI-native food commerce platform designed to allow users to discover restaurants, explore menus, manage carts and place food orders through natural-language conversations.
 
-- Build a secure and functional food commerce backend.
-- Expose commerce operations through a remote, authenticated MCP server.
-- Develop a conversational AI ordering assistant.
-- Enforce deterministic dietary, allergen, budget and confirmation guardrails.
-- Support multi-turn conversations and live cart synchronization.
-- Evaluate agent reliability using reproducible end-to-end tests.
+The platform is intended to expose a secure commerce API through MCP, enabling compatible external AI assistants and the Genie web application to interact with the same commerce capabilities.
+
+## Current Development Status
+
+Phase 1 — Application Foundation.
+
+The frontend, backend, PostgreSQL infrastructure and system monitoring foundation have been implemented and validated locally.
+
+### Implemented
+
+- React and TypeScript frontend.
+- FastAPI backend.
+- PostgreSQL database infrastructure.
+- SQLAlchemy database connection management.
+- Docker Compose orchestration.
+- Environment-based configuration.
+- Backend liveness and readiness endpoints.
+- CORS configuration.
+- Typed frontend API communication.
+- Runtime API response validation using Zod.
+- TanStack Query-based system status monitoring.
+- Backend and database failure detection.
+- Service recovery monitoring.
+- Automated backend and frontend tests.
+- Local production frontend build and preview.
+
+### Planned
+
+- User authentication and authorization.
+- Dietary preferences, allergens and delivery addresses.
+- Restaurant and menu dataset ingestion.
+- Restaurant discovery and filtering.
+- Cart and order management.
+- Order lifecycle simulation.
+- Dietary, allergen and order confirmation guardrails.
+- Authenticated MCP server and commerce tools.
+- Genie conversational AI agent.
+- Streaming responses and tool-call visualization.
+- End-to-end evaluation.
+- Public deployment.
 
 ## Technology Stack
 
-- Frontend: React, TypeScript, Vite
-- Backend: Python, FastAPI
-- Database: PostgreSQL
-- ORM: SQLAlchemy
-- Database Migrations: Alembic
-- MCP: Official Python MCP SDK
-- Agent Orchestration: LangGraph
-- Authentication: JWT
-- Infrastructure: Docker and Docker Compose
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| API communication | Axios |
+| Server state | TanStack Query |
+| Runtime validation | Zod |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | PostgreSQL 16 |
+| ORM | SQLAlchemy |
+| Database driver | Psycopg |
+| Migrations | Alembic — planned |
+| Infrastructure | Docker, Docker Compose |
+| Backend testing | Pytest |
+| Frontend testing | Vitest |
+| Code quality | Ruff, ESLint, TypeScript |
+| Version control | Git and GitHub |
 
-## System Components
+## Architecture
 
-1. Twiggy Commerce API
-2. Twiggy MCP Server
-3. Genie Web Agent
-4. Deterministic Safety and Guardrail Engine
-5. Order Status Simulator
-6. Automated Evaluation Framework
+React Frontend → FastAPI REST API → SQLAlchemy → PostgreSQL
+
+The backend and database run as Docker Compose services on an isolated Docker network. The frontend communicates with the backend through HTTP APIs.
+
+The MCP server and AI agent will be added in subsequent implementation phases.
+
+## Repository Structure
+
+```text
+twiggy-genie/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── routes/
+│   │   ├── core/
+│   │   └── main.py
+│   ├── tests/
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── pytest.ini
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   ├── lib/
+│   │   ├── tests/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── .env.example
+│   ├── package.json
+│   └── package-lock.json
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+└── README.md
+```
+
+## Prerequisites
+
+- Git
+- Python 3.11
+- Node.js 22 LTS, using a patch version supported by the installed dependencies
+- npm
+- Docker Desktop with Docker Compose
+
+## Local Setup
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/VenkataHemalatha/twiggy-genie.git
+cd twiggy-genie
+```
+
+Create local environment files:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
+
+Replace the placeholder PostgreSQL password and JWT secret with securely generated values before starting the application.
+
+Ensure that the PostgreSQL password in the root environment file matches the password in the backend database URL.
+
+Do not commit private environment files.
+
+### Start the Backend and Database
+
+```powershell
+docker compose up -d --build --wait
+docker compose ps
+```
+
+### Start the Frontend
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+### Application URLs
+
+| Service | URL |
+|---|---|
+| Frontend development | http://localhost:5173 |
+| Frontend production preview | http://localhost:4173 |
+| Backend API | http://127.0.0.1:8000 |
+| Swagger documentation | http://127.0.0.1:8000/docs |
+| ReDoc documentation | http://127.0.0.1:8000/redoc |
+| Backend health | http://127.0.0.1:8000/health |
+| Backend readiness | http://127.0.0.1:8000/ready |
+| PostgreSQL | 127.0.0.1:5434 |
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | / | Application metadata |
+| GET | /health | Backend liveness |
+| GET | /ready | Database readiness |
+| GET | /docs | Swagger API documentation |
+| GET | /redoc | ReDoc API documentation |
+| GET | /openapi.json | OpenAPI schema |
+
+## System Monitoring
+
+The frontend periodically retrieves backend liveness and database readiness information.
+
+Three operational states are supported:
+
+- Operational: backend and database are available.
+- Degraded: backend is reachable, but database readiness fails.
+- Unavailable: backend cannot be reached.
+
+The monitoring interface supports automatic polling and manual refresh.
+
+Database and backend shutdown and recovery scenarios have been validated locally.
+
+## Testing
+
+### Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -v --cov=app --cov-report=term-missing
+ruff check app tests
+ruff format --check app tests
+```
+
+### Frontend
+
+```powershell
+cd frontend
+npm ci
+npm run test
+npm run lint
+npm run build
+npm audit
+```
+
+### Production Preview
+
+```powershell
+npm run build
+.\node_modules\.bin\vite.cmd preview --host localhost --port 4173 --strictPort
+```
+
+## Foundation Validation Results
+
+| Metric | Observed Result |
+|---|---|
+| Backend automated tests | 7/7 passed |
+| Frontend automated tests | 20/20 passed |
+| Backend code coverage | 86% |
+| API endpoint validation | 6/6 successful |
+| Database failure response | HTTP 503 |
+| Backend failure detection | Verified |
+| Database recovery | Verified |
+| Backend recovery | Verified |
+| Frontend production preview | Verified |
+| System status polling | 10 seconds |
+| Frontend dependency audit | 0 reported vulnerabilities |
+
+These results describe the local application foundation and are not a benchmark of the future commerce or AI capabilities.
 
 ## Dataset
 
-The challenge-provided dataset contains 120 restaurants, 3,000 dishes across six Indian cities and 40 sample evaluation intents.
+The challenge-provided dataset will be used for restaurant discovery, menu operations and intent-based evaluation.
 
-## Deployment
+Raw dataset files are excluded from version control. Reproducible dataset acquisition, validation and database ingestion will be implemented in Phase 2.
 
-Deployment links will be added after the application is deployed and verified.
+## Security
+
+The current foundation uses environment-based secret configuration, restricted local port bindings, a non-root backend container and explicit CORS origins.
+
+Authentication, user-level isolation, dietary guardrails, allergen checks and order confirmation enforcement will be implemented in subsequent phases.
+
+Container vulnerability assessment and production deployment hardening remain outstanding.
+
+## Roadmap
+
+1. Application foundation.
+2. Dataset analysis and database implementation.
+3. Authentication and user preferences.
+4. Commerce API.
+5. Safety guardrails.
+6. MCP server and tools.
+7. Genie conversational AI agent.
+8. Complete user application.
+9. End-to-end evaluation.
+10. Deployment and submission.
 
 ## Project Status
 
-Under active development.
-
-## Documentation
-
-Architecture, API documentation, MCP connection instructions, deployment procedures and evaluation results will be added during implementation.
+Active development — application foundation implemented and locally validated.

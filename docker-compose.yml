@@ -1,0 +1,83 @@
+
+name: twiggy-genie
+
+services:
+
+  # PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    container_name: twiggy-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+    networks:
+      - twiggy_network
+
+  # FastAPI backend
+  backend:
+    image: twiggy-backend:0.1.1
+
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: twiggy-backend
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env
+
+    environment:
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:?POSTGRES_DB is required}"
+      API_HOST: "0.0.0.0"
+      API_PORT: "8000"
+      PORT: "8000"
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+    networks:
+      - twiggy_network
+
+volumes:
+  postgres_data:
+    name: twiggy_postgres_data
+
+networks:
+  twiggy_network:
+    name: twiggy_network
+    driver: bridge
