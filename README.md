@@ -467,3 +467,45 @@ Authentication and user management provide the identity and preference foundatio
 Dietary and allergen enforcement during food ordering, cart management, order confirmation, order simulation and conversational ordering are implemented in subsequent phases.
 
 Production rate limiting, deployment security hardening and evaluation account lifecycle management remain future deployment requirements.
+
+## Phase 4 — Commerce Engine and Order Simulation
+
+The commerce engine provides authenticated, preference-aware food discovery and simulated ordering.
+
+### Implemented capabilities
+
+- Restaurant discovery and filtering by cuisine, rating, price and estimated delivery time.
+- Restaurant menu retrieval and dish search.
+- Dietary compatibility and declared-allergen filtering.
+- Shopping cart creation, quantity modification, item removal and cart clearing.
+- Preferred budget and explicit spending-limit management.
+- Delivery address selection and estimated delivery time calculation.
+- Order preview with time-limited confirmation identifiers.
+- Additional confirmation for orders exceeding INR 2,000.
+- Transactional order placement and duplicate-placement protection.
+- User-specific order history, tracking and cancellation.
+- Persistent simulated order status transitions.
+
+### Order lifecycle
+
+`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`
+
+Eligible orders can also transition to `CANCELLED`.
+
+### Validation
+
+The normal restaurant discovery, cart management, order preview, confirmation, placement and delivery lifecycle has been demonstrated through the frontend.
+
+The initial Phase 4 validation recorded:
+
+- 172 passing backend tests.
+- 29 passing frontend tests.
+- 92% backend statement coverage.
+- 13 registered commerce API paths.
+- Healthy backend and PostgreSQL containers.
+- Successful frontend production build.
+- Zero vulnerabilities reported by npm audit.
+
+### Limitations
+
+Orders and delivery operations are simulated. Declared allergen information does not guarantee the absence of cross-contamination. Comprehensive adversarial guardrail validation and autonomous-agent authorization are addressed in subsequent implementation phases.

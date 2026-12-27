@@ -1,3 +1,4 @@
+import CommercePage from "./features/commerce/CommercePage";
 import {
   UtensilsCrossed,
   Sparkles,
@@ -52,6 +53,7 @@ function App() {
         </div>
       </header>
 
+      <CommercePage />
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="mb-8 inline-flex items-center gap-2 rounded-full bg-green-100 px-4 py-2 text-sm text-green-700">
           <CheckCircle2 size={16} />
@@ -100,7 +102,7 @@ function App() {
           </p>
 
           <p className="mt-1 text-sm text-slate-500">
-            Phase 3 — Authentication and user management
+            Phase 4 — Commerce and order simulator
           </p>
         </div>
       </section>

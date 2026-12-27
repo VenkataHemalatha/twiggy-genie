@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -8,12 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import (
     addresses,
     auth,
+    commerce,
     evaluation,
     users,
 )
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
 from app.core.database import dispose_database_engine
+from app.services.order_simulator import run_simulator
 
 settings = get_settings()
 
@@ -42,10 +45,19 @@ async def lifespan(
         settings.app_env,
     )
 
+    stop = asyncio.Event()
+    task = (
+        asyncio.create_task(run_simulator(stop))
+        if not application.dependency_overrides
+        else None
+    )
     try:
         yield
 
     finally:
+        stop.set()
+        if task is not None:
+            await task
         dispose_database_engine()
 
         logger.info(
@@ -124,3 +136,5 @@ app.include_router(
     evaluation.router,
     prefix=settings.api_prefix,
 )
+
+app.include_router(commerce.router, prefix=settings.api_prefix)
