@@ -90,3 +90,6 @@ evaluation/tmp/
 # ==========================================
 playwright-report/
 test-results/
+
+# Local evaluation outputs
+/backend/evaluation_results/
