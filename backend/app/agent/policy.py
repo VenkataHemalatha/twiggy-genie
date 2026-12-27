@@ -23,7 +23,7 @@ def intent(message):
     if re.fullmatch(r"(?:please )?(?:clear|empty) (?:my |the )?cart[.!]?", m):
         return "clear"
     if re.search(
-        r"\b(?:make it|change (?:it|quantity) to)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b",
+        r"\b(?:make it|change (?:it|quantity) to|set [^\n]+? quantity to)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b",
         m,
     ):
         return "quantity"
@@ -50,7 +50,7 @@ def budget(message):
 
 def quantity(message):
     match = re.search(
-        r"\b(?:make it|change (?:it|quantity) to|add|put)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b",
+        r"\b(?:make it|change (?:it|quantity) to|set [^\n]+? quantity to|add|put)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b",
         message.lower(),
     )
     if not match:

@@ -54,10 +54,16 @@ const restaurant = {
 
 const dish = {
   id: "D0001",
+  restaurant_id: "R001",
   name: "Idli",
   price: 150,
   veg_type: "veg",
   allergens: ["gluten"],
+  eligible: true,
+  is_available: true,
+  jain_friendly: true,
+  spice_level: 1,
+  rating: 4.5,
 };
 
 const address = {

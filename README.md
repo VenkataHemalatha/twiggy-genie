@@ -603,3 +603,67 @@ Authenticated conversation creation and SSE turns use the existing MCP server an
 Configure GENIE_LLM_BASE_URL, GENIE_LLM_API_KEY, GENIE_LLM_MODEL and GENIE_MCP_URL in private backend/.env. Never commit credentials. Conversation state is in memory, expires after one hour and is lost on restart. Conversational allergy recognition is limited to supported English patterns and is not a substitute for saved profile restrictions; external MCP clients do not share conversation state. Provider retry is bounded to one retry for supported Retry-After values up to eight seconds. SSE events are supported; incremental delivery timing has not been measured. Complex language and injection resistance require further evaluation. External MCP approval is client attestation, not independent proof of human consent.
 
 Before final hardening: 261 backend and 36 frontend tests passed, plus 17 live scenarios. The final hardening adds 11 offline tests; run the full local regression before publication. The live acceptance script's counters had a scope bug; individual results showed ten passes. No claim of comprehensive safety or production readiness is made.
+
+## Phase 8 - Frontend Application
+
+Twiggy Genie provides two complementary ordering interfaces:
+
+- Ask Genie: AI-assisted conversational ordering through MCP.
+- Explore Food: traditional restaurant and dish discovery using filters.
+
+Both interfaces share the authenticated commerce backend, user
+preferences, active cart, budget constraints and order history.
+
+### Implemented Features
+
+- Unified application navigation.
+- Conversational ordering interface.
+- Server-Sent Events for agent execution updates.
+- Visible MCP tool execution traces.
+- Interactive dish recommendation cards.
+- Traditional restaurant and dish discovery.
+- Shared cart synchronization between ordering interfaces.
+- Quantity updates, item removal and cart clearing.
+- Preferred-budget warnings.
+- Explicit hard-budget configuration and enforcement.
+- Order preview with delivery details and estimated delivery time.
+- Explicit order approval and rejection.
+- Two-stage confirmation for orders above INR 2000.
+- Order history, cancellation and simulated delivery tracking.
+- User preferences and delivery address management.
+- Responsive application layout.
+- Backend and database health monitoring.
+
+### Validation Results
+
+| Validation | Result |
+|---|---|
+| Backend automated tests (previous regression) | 276/276 passed |
+| Frontend automated tests | 41/41 passed |
+| Combined automated tests | 317/317 passed |
+| Final manual acceptance checks | 7/7 passed |
+| ESLint | Passed |
+| TypeScript application checks | Passed |
+| TypeScript Node checks | Passed |
+| Production build | Passed |
+| npm audit | 0 reported vulnerabilities |
+
+The production frontend build completed in 1.10 seconds,
+with 2463 transformed modules.
+
+### Safety
+
+Both ordering interfaces use the same backend safety policies.
+Dietary restrictions, declared allergens, explicit budgets,
+restaurant availability and confirmation requirements are
+enforced by the commerce backend.
+
+Catalogue allergen information cannot guarantee the absence
+of cross-contamination. All orders and deliveries are simulated.
+
+### Remaining Work
+
+- End-to-end intent evaluation and performance analysis.
+- Public deployment and remote MCP accessibility.
+- Production security and container vulnerability assessment.
+- Final demonstration and hackathon submission.

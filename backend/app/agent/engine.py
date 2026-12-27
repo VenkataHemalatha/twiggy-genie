@@ -260,8 +260,28 @@ async def _run_turn(
     text = "Which dish or cuisine would you like?"
     if re.fullmatch(r"\s*cancel order\s+[0-9a-fA-F-]{36}\s*", message):
         kind = "cancel"
+    if re.fullmatch(r"\s*[0-9a-fA-F-]{36}\s*", message):
+        kind = "clarify"
     if kind == "clarify":
         yield {"type": "text", "text": text}
+        return
+    if re.fullmatch(
+        r"Set cart budget to [0-9]+(?:\.[0-9]{1,2})?\.?", message, re.IGNORECASE
+    ):
+        amount = float(re.search(r"[0-9]+(?:\.[0-9]{1,2})?", message)[0])
+        args = {"budget_limit": amount}
+        yield {"type": "tool_start", "name": "set_cart_budget", "arguments": args}
+        ok, result = await call(session, "set_cart_budget", args)
+        yield {
+            "type": "tool_result",
+            "name": "set_cart_budget",
+            "ok": ok,
+            "result": compact(result),
+        }
+        yield {
+            "type": "text",
+            "text": "Cart budget updated." if ok else "Budget rejected.",
+        }
         return
     if kind == "checkout":
         if state.rules.get("allergens"):
@@ -332,21 +352,31 @@ async def _run_turn(
             mutation = None
             if kind == "clear":
                 mutation = ("clear_cart", {})
-            elif (
-                kind == "quantity"
-                and len(items) == 1
-                and quantity(message) in range(1, 101)
-            ):
-                mutation = (
-                    "update_cart_item",
-                    {"item_id": items[0]["id"], "quantity": quantity(message)},
-                )
+            elif kind == "quantity" and quantity(message) in range(1, 101):
+                matches = [
+                    i
+                    for i in items
+                    if i["id"].lower() in message.lower()
+                    or i["dish_id"].lower() in message.lower()
+                ]
+                if (
+                    not matches
+                    and len(items) == 1
+                    and not re.search(r"\bD\d{4}\b|[0-9a-fA-F-]{36}", message)
+                ):
+                    matches = items
+                if len(matches) == 1:
+                    mutation = (
+                        "update_cart_item",
+                        {"item_id": matches[0]["id"], "quantity": quantity(message)},
+                    )
             elif kind == "remove":
                 matches = [
                     i
                     for i in items
-                    if i["dish_name"].lower() in message.lower()
+                    if i["id"].lower() in message.lower()
                     or i["dish_id"].lower() in message.lower()
+                    or i["dish_name"].lower() in message.lower()
                 ]
                 if len(matches) == 1:
                     mutation = ("remove_cart_item", {"item_id": matches[0]["id"]})
@@ -364,11 +394,39 @@ async def _run_turn(
                     if d["id"].lower() in message.lower()
                     or d["name"].lower() in message.lower()
                 ]
-                if "cheapest" in message.lower() and candidates:
+                exact = re.findall(r"\bD\d{4}\b", message.upper())
+                if exact:
+                    matches = [d for d in candidates if d["id"] in exact]
+                    if not matches and len(set(exact)) == 1:
+                        yield {
+                            "type": "tool_start",
+                            "name": "search_dishes",
+                            "arguments": {"q": ""},
+                        }
+                        found, data = await call(session, "search_dishes", {"q": ""})
+                        matches = (
+                            [
+                                d
+                                for d in data.get("result", [])
+                                if d["id"] == exact[0]
+                                and suitable(d, rules)
+                                and cart.get("restaurant_id")
+                                in (None, d["restaurant_id"])
+                            ]
+                            if found
+                            else []
+                        )
+                        yield {
+                            "type": "tool_result",
+                            "name": "search_dishes",
+                            "ok": found,
+                            "result": compact({"result": matches}),
+                        }
+                if not exact and "cheapest" in message.lower() and candidates:
                     matches = [
                         min(candidates, key=lambda d: (float(d["price"]), d["id"]))
                     ]
-                if not matches and not candidates:
+                if not exact and not matches:
                     query = re.sub(
                         r"^(?:please\s+)?(?:add|put)\s+(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?",
                         "",
@@ -417,7 +475,7 @@ async def _run_turn(
                     )
             if mutation and mutation[0] == "update_cart_item":
                 rules = constraints(message, state.rules)
-                item = items[0]
+                item = next(i for i in items if i["id"] == mutation[1]["item_id"])
                 if not allergy_safe({"items": [item]}, rules) or not item.get(
                     "eligible"
                 ):
@@ -506,6 +564,9 @@ async def _run_turn(
             for key in ("max_price", "veg_type"):
                 if key in state.rules:
                     args[key] = state.rules[key]
+        if name in {"search_dishes", "get_menu"} and args.get("veg_type") == "jain":
+            args["veg_type"] = "veg"
+            state.rules["jain"] = True
         yield {"type": "tool_start", "name": name, "arguments": args}
         ok, result = await call(session, name, args)
         if ok and name in {"search_dishes", "get_menu"}:
