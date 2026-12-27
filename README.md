@@ -341,3 +341,129 @@ python -m pytest -v
 PostgreSQL integration tests require `TEST_DATABASE_URL` pointing to a migrated and seeded database named `twiggy_genie_test`. Without this variable, database integration tests are skipped.
 
 Raw datasets, local environment files, credentials and generated caches must remain excluded from version control.
+
+## Authentication and user management
+
+Twiggy Genie supports account registration, login, authenticated user profiles, dietary preferences, allergen restrictions, default budgets and delivery address management.
+
+### Authentication
+
+Passwords are hashed using Argon2id. Authentication uses signed JWT bearer tokens with expiration, issuer, audience and account-level token version validation.
+
+Protected API requests require:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+Logout increments the account token version, invalidating previously issued tokens.
+
+### User preferences
+
+Supported dietary classifications:
+
+- `veg`: vegetarian
+- `jain`: Jain vegetarian
+- `eggetarian`: vegetarian and egg
+- `nonveg`: unrestricted dietary classification
+
+Users can configure their city, default budget and allergen restrictions.
+
+Supported allergen codes are `dairy`, `gluten`, `soy`, `peanut`, `tree_nut`, `egg` and `shellfish`.
+
+Preference modifications increment the profile version and invalidate pending order confirmations.
+
+### Delivery addresses
+
+Authenticated users can create, retrieve, update and delete their own addresses. The first address becomes the default address automatically.
+
+Address deletion is implemented as soft deletion to preserve historical references. Address modifications invalidate pending order confirmations.
+
+### Evaluation token API
+
+The public evaluation endpoint provisions a fresh, isolated evaluation account.
+
+```http
+POST /api/eval/token
+Content-Type: application/json
+```
+
+Example request:
+
+```json
+{
+  "diet": "veg",
+  "allergens": ["peanut"],
+  "city": "Bengaluru",
+  "budget": 500
+}
+```
+
+Response:
+
+```json
+{
+  "token": "<signed-bearer-token>"
+}
+```
+
+Each evaluation account receives its own user identifier, preferences, allergen restrictions and simulated delivery address.
+
+Evaluation accounts cannot authenticate through the ordinary password login endpoint.
+
+### Frontend
+
+The frontend provides registration, login, logout, preference management and delivery address management interfaces.
+
+Bearer tokens are retained in application memory and are not persisted in browser local storage.
+
+### Implementation scope
+
+Authentication and user management are implemented independently of the commerce and MCP layers. Commerce operations and dietary enforcement will reuse the authenticated user identity and stored preferences.
+
+Production rate limiting, deployment security controls and evaluation-account lifecycle management require further hardening before public deployment.
+
+## Phase 3 — Authentication and User Management
+
+### Implemented capabilities
+
+- User registration and login.
+- Argon2id password hashing.
+- Signed JWT bearer authentication.
+- Token expiration and account-level token revocation.
+- Authenticated user profile retrieval.
+- Dietary preference management.
+- Allergen restriction management.
+- Default budget management.
+- Delivery address creation, retrieval, modification and deletion.
+- Default delivery address selection.
+- Cross-user resource isolation.
+- Independent evaluation account provisioning.
+- Evaluation token generation through `POST /api/eval/token`.
+- React-based authentication and account management interfaces.
+
+### Automated validation results
+
+| Validation metric | Result |
+|---|---:|
+| Backend tests | 164/164 passed |
+| Frontend tests | 29/29 passed |
+| Combined automated tests | 193/193 passed |
+| Automated test success rate | 100% |
+| Backend statement coverage | 88% |
+| Frontend linting | Passed |
+| TypeScript validation | Passed |
+| Production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+
+The backend tests validate authentication, account isolation, preference persistence, address management, evaluation account provisioning, database constraints, dataset integrity and health endpoints.
+
+The frontend tests validate authentication state management, login and registration interfaces, authentication error handling and existing system functionality.
+
+### Integration status
+
+Authentication and user management provide the identity and preference foundation for subsequent commerce operations and MCP tool execution.
+
+Dietary and allergen enforcement during food ordering, cart management, order confirmation, order simulation and conversational ordering are implemented in subsequent phases.
+
+Production rate limiting, deployment security hardening and evaluation account lifecycle management remain future deployment requirements.

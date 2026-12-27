@@ -1,4 +1,3 @@
-
 import {
   UtensilsCrossed,
   Sparkles,
@@ -34,7 +33,7 @@ const modules = [
 
 function App() {
   return (
-    <main className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-5">
           <div className="rounded-xl bg-orange-500 p-3 text-white">
@@ -101,11 +100,11 @@ function App() {
           </p>
 
           <p className="mt-1 text-sm text-slate-500">
-            Phase 1.14 — Frontend and backend integration
+            Phase 3 — Authentication and user management
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

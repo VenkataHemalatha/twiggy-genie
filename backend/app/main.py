@@ -5,6 +5,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes import (
+    addresses,
+    auth,
+    evaluation,
+    users,
+)
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
 from app.core.database import dispose_database_engine
@@ -97,3 +103,24 @@ def root() -> dict[str, str]:
         "health": "/health",
         "readiness": "/ready",
     }
+
+
+app.include_router(
+    auth.router,
+    prefix=settings.api_prefix,
+)
+
+app.include_router(
+    users.router,
+    prefix=settings.api_prefix,
+)
+
+app.include_router(
+    addresses.router,
+    prefix=settings.api_prefix,
+)
+
+app.include_router(
+    evaluation.router,
+    prefix=settings.api_prefix,
+)

@@ -1,0 +1,349 @@
+.tg-auth-page,
+.tg-account-page {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #172033;
+  font-family: Inter, system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+.tg-auth-page *,
+.tg-account-page * {
+  box-sizing: border-box;
+}
+
+.tg-auth-page {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.tg-auth-card {
+  width: min(100%, 440px);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 12px 40px rgb(15 23 42 / 7%);
+}
+
+.tg-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tg-brand-icon {
+  display: grid;
+  place-items: center;
+  background: #ea580c;
+  color: white;
+  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.tg-brand h1 {
+  font-size: 23px;
+  font-weight: 750;
+  margin: 0;
+}
+
+.tg-brand p,
+.tg-muted {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 4px 0;
+}
+
+.tg-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 28px 0;
+  border-radius: 10px;
+  background: #f1f5f9;
+}
+
+.tg-tabs button {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.tg-tabs button.active {
+  background: white;
+  color: #172033;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 8%);
+}
+
+.tg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: 20px;
+}
+
+.tg-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.tg-form input:not([type="checkbox"]),
+.tg-form select {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: white;
+  color: #172033;
+  padding: 11px 12px;
+  font: inherit;
+}
+
+.tg-form input:focus,
+.tg-form select:focus {
+  outline: 2px solid #fb923c;
+  outline-offset: 1px;
+}
+
+.tg-primary,
+.tg-secondary,
+.tg-danger {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tg-primary {
+  background: #ea580c;
+  color: white;
+  border: 1px solid #ea580c;
+}
+
+.tg-primary:hover {
+  background: #c2410c;
+}
+
+.tg-secondary {
+  background: white;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.tg-danger {
+  background: white;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.tg-primary:disabled,
+.tg-secondary:disabled,
+.tg-danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tg-error,
+.tg-success,
+.tg-safety-note {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tg-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.tg-success {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.tg-safety-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.tg-safety-note svg {
+  flex-shrink: 0;
+}
+
+.tg-account-page {
+  padding: 28px max(24px, calc((100vw - 1200px) / 2));
+}
+
+.tg-account-header,
+.tg-panel-heading,
+.tg-address-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tg-account-header {
+  margin-bottom: 24px;
+}
+
+.tg-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.tg-panel h2,
+.tg-auth-card h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tg-user-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.tg-account-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.tg-fieldset {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.tg-fieldset legend {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 5px;
+}
+
+.tg-allergens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tg-form .tg-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.tg-check input {
+  accent-color: #ea580c;
+}
+
+.tg-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.tg-address {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.tg-address-heading {
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+
+.tg-address-heading svg {
+  color: #ea580c;
+}
+
+.tg-address p {
+  font-size: 14px;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.tg-default {
+  font-size: 12px;
+  background: #f0fdf4;
+  color: #166534;
+  border-radius: 20px;
+  padding: 4px 9px;
+}
+
+.tg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tg-address-form {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 20px;
+}
+
+.tg-coordinate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tg-existing-dashboard {
+  margin-top: 24px;
+}
+
+@media (max-width: 760px) {
+  .tg-account-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tg-account-page {
+    padding: 16px;
+  }
+
+  .tg-account-header,
+  .tg-panel-heading {
+    flex-wrap: wrap;
+  }
+
+  .tg-auth-card {
+    padding: 24px;
+  }
+
+  .tg-panel {
+    padding: 18px;
+  }
+}
