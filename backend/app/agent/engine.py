@@ -10,6 +10,8 @@ from uuid import uuid4
 
 import httpx
 
+from app.agent.discovery import discover, discovery_plan
+from app.agent.final_discovery import conflict, meal_query, meal_search
 from app.agent.policy import (
     ALLERGENS,
     READ,
@@ -93,7 +95,14 @@ class Provider:
                         json={"model": model, "messages": messages, "tools": tools},
                     )
             response.raise_for_status()
-            return response.json()["choices"][0]["message"]
+            payload = response.json()
+            usage = payload.get("usage") or {}
+            self.last_usage = {
+                "type": "usage",
+                "prompt_tokens": usage.get("prompt_tokens"),
+                "completion_tokens": usage.get("completion_tokens"),
+            }
+            return payload["choices"][0]["message"]
 
 
 def definitions(tools):
@@ -530,6 +539,26 @@ async def _run_turn(
         return
     state.rules = constraints(message, {"allergens": state.rules.get("allergens", [])})
     state.candidates = []
+    blocked = conflict(
+        message,
+        set(profile.get("allergens", [])) | set(state.rules.get("allergens", [])),
+    )
+    if blocked:
+        yield {
+            "type": "text",
+            "text": f"I cannot recommend or add that dish because of your {blocked} allergy. Would you like an alternative?",
+        }
+        return
+    cuisine, query, max_eta = discovery_plan(message)
+    meal = meal_query(message)
+    if meal is not None and max_eta is None and (not cuisine or cuisine == "Biryani"):
+        async for event in meal_search(state, session, meal, call, compact):
+            yield event
+        return
+    if cuisine or query or max_eta is not None:
+        async for event in discover(state, session, message, call, compact):
+            yield event
+        return
     tools = [
         t
         for t in definitions((await session.list_tools()).tools)
@@ -564,7 +593,10 @@ async def _run_turn(
             for key in ("max_price", "veg_type"):
                 if key in state.rules:
                     args[key] = state.rules[key]
-        if name in {"search_dishes", "get_menu"} and args.get("veg_type") == "jain":
+        if (
+            name in {"search_dishes", "get_menu"}
+            and str(args.get("veg_type", "")).lower() == "jain"
+        ):
             args["veg_type"] = "veg"
             state.rules["jain"] = True
         yield {"type": "tool_start", "name": name, "arguments": args}
@@ -631,6 +663,9 @@ async def run_turn(
             approval_stage,
         ):
             yield event
+        usage = getattr(provider, "last_usage", None)
+        if usage is not None:
+            yield usage
     except httpx.HTTPStatusError as exc:
         code = exc.response.status_code
         yield {

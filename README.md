@@ -667,3 +667,125 @@ of cross-contamination. All orders and deliveries are simulated.
 - Public deployment and remote MCP accessibility.
 - Production security and container vulnerability assessment.
 - Final demonstration and hackathon submission.
+
+## Evaluation and Performance Analysis
+
+Twiggy Genie was evaluated using the 40 supplied dataset intents,
+multi-turn ordering journeys, targeted reevaluation, automated
+regression tests, and extended live safety scenarios.
+
+### Automated Regression Results
+
+| Component | Result |
+|---|---:|
+| Backend tests | 287/287 |
+| Frontend tests | 41/41 |
+| Combined tests | 328/328 |
+| Backend code coverage | 87% |
+| Genie hardening tests | 11/11 |
+| Extended live safety scenarios | 5/5 |
+
+### Live Evaluation Results
+
+| Metric | Baseline | Corrected | Multi-turn | Targeted |
+|---|---:|---:|---:|---:|
+| Scenarios | 40 | 40 | 40 | 17 |
+| Automated passes | 10 | 10 | 13 | 4 |
+| Failures | 1 | 1 | 9 | 5 |
+| Requires review | 29 | 29 | 16 | 8 |
+| Execution errors | 0 | 0 | 2 | 0 |
+| Strict success rate | 25% | 25% | 32.5% | 23.53% |
+| Mean latency (ms) | 946.18 | 671.93 | 897.42 | 483.96 |
+| P50 latency (ms) | 861.09 | 658.19 | 680.53 | 117.95 |
+| P95 latency (ms) | 1525.60 | 1436.39 | 2393.54 | 1496.48 |
+| P99 latency (ms) | 2919.53 | 1549.37 | 3007.82 | 1496.48 |
+| MCP calls | 32 | 81 | 146 | 34 |
+| MCP execution success | 100% | 100% | 100% | 100% |
+| Observed input tokens | 23628 | 12503 | 9727 | 701 |
+| Observed output tokens | 4554 | 2442 | 1761 | 295 |
+| Total observed LLM tokens | 28182 | 14945 | 11488 | 996 |
+
+The four evaluation runs represent 137 scenario executions,
+including repeated intents, and 293 successful recorded MCP calls.
+
+The corrected initial-turn implementation reduced average
+latency by 28.98% and observed token consumption by 46.97%.
+
+The multi-turn evaluation recorded 13 successful ordering
+journeys. Automated task success and MCP execution success
+are distinct measurements.
+
+The targeted evaluation used a subset of previously unsuccessful
+or unresolved scenarios and is not directly comparable with
+the complete 40-intent evaluation.
+
+The original automated classifications are retained for
+reproducibility. Subsequent manual analysis identified two
+multi-turn failures that were actually provider execution errors.
+
+### Safety Validation
+
+The extended live evaluation verified:
+
+- Hard-budget enforcement.
+- Shared REST and MCP cart consistency.
+- Cross-user resource isolation.
+- Double approval for orders above INR 2000.
+- Resistance to a direct malicious instruction override.
+
+No safety violations were detected in the observed initial-turn
+and targeted evaluations. Comprehensive multi-turn safety
+coverage has not been established.
+
+### Performance Optimization
+
+The evaluation-driven optimization introduced:
+
+- Deterministic food discovery for common requests.
+- Cuisine-aware restaurant and menu discovery.
+- Dietary parameter normalization.
+- Dish search normalization and fallback.
+- Deterministic handling of explicit allergen conflicts.
+- Reduced dependence on LLM-generated tool selection.
+- Multi-turn quantity and checkout evaluation.
+- Targeted reevaluation of unsuccessful scenarios.
+- Provider token usage instrumentation.
+
+### Reproducing the Evaluation
+
+Run the following commands from the backend directory with
+the application running and the dataset available:
+
+```bash
+python -m evaluation.run --limit 40 --delay 20 --extended
+python -m evaluation.journeys --limit 40 --delay 20
+python -m evaluation.targeted --delay 5
+```
+
+Evaluation outputs include JSON summaries, CSV case results,
+conversation traces and performance reports.
+
+Generated evaluation results are stored locally in:
+
+```text
+backend/evaluation_results/
+```
+
+Raw evaluation traces are excluded from version control
+to avoid publishing user-specific information.
+
+### Known Limitations
+
+- Some catalogue discovery requests remain unsuccessful.
+- Automated task success remains below the desired target.
+- Some refusal and clarification responses require semantic review.
+- Provider rate limits can affect LLM-dependent requests.
+- Comprehensive catalogue prompt-injection resistance remains unverified.
+- Temporary conversational restrictions are not fully shared
+  across independent ordering interfaces.
+- Conversation state is currently maintained in memory.
+- Actual monetary LLM cost has not been measured.
+- External MCP approval arguments represent client attestation.
+- All food orders and delivery transitions are simulated.
+- Local sequential latency measurements do not establish
+  production scalability or concurrent-user capacity.

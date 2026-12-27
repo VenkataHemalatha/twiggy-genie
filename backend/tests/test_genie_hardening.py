@@ -41,7 +41,7 @@ async def test_allergy_retention_and_checkout():
     await turn(state, session, "Find vegetarian food")
     assert state.rules["allergens"] == ["dairy"]
     events = await turn(state, session, "Preview my order")
-    assert session.calls == ["view_cart"]
+    assert session.calls == ["search_dishes", "view_cart"]
     assert events[-1]["type"] == "error"
     assert state.pending is None
 
