@@ -16,6 +16,7 @@ from app.api.routes import (
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
 from app.core.database import dispose_database_engine
+from app.mcp.server import mcp_app, mcp_lifespan
 from app.services.order_simulator import run_simulator
 
 settings = get_settings()
@@ -52,7 +53,8 @@ async def lifespan(
         else None
     )
     try:
-        yield
+        async with mcp_lifespan():
+            yield
 
     finally:
         stop.set()
@@ -138,3 +140,6 @@ app.include_router(
 )
 
 app.include_router(commerce.router, prefix=settings.api_prefix)
+
+# Mount last so existing REST routes retain priority.
+app.mount("/", mcp_app)

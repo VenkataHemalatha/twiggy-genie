@@ -512,3 +512,86 @@ Orders and delivery operations are simulated. Declared allergen information does
 ## Phase 5 - Safety guardrails
 
 See [Phase 5 implementation and safety boundaries](PHASE5.md).
+
+## Remote MCP Server
+
+Twiggy Genie exposes an authenticated MCP server using
+Streamable HTTP at:
+
+http://127.0.0.1:8000/mcp
+
+### Authentication
+
+Each MCP request requires a valid per-user JWT:
+
+Authorization: Bearer <access_token>
+
+Evaluation tokens can be generated through:
+
+POST /api/eval/token
+
+### Supported MCP Tools
+
+Discovery:
+- search_restaurants
+- get_menu
+- search_dishes
+
+Cart management:
+- add_to_cart
+- view_cart
+- update_cart_item
+- remove_cart_item
+- clear_cart
+- set_cart_budget
+
+Order management:
+- preview_order
+- confirm_high_value_order
+- place_order
+- track_order
+- cancel_order
+
+### Safety Enforcement
+
+- Server-side dietary and allergen validation.
+- Authenticated user-level resource isolation.
+- Explicit cart budget enforcement.
+- Expiring order confirmations.
+- Explicit approval before order placement.
+- Additional confirmation for orders above INR 2000.
+- Protection against duplicate order placement.
+- Untrusted restaurant descriptions excluded from
+  agent-facing catalogue responses.
+
+MCP approval represents client-attested user consent.
+Conversational approval enforcement is handled separately
+by the Genie agent layer.
+
+### External Client Verification
+
+Verified using MCP Inspector v2.21.0 and the Python
+MCP SDK over Streamable HTTP.
+
+- Protocol version: 2025-11-25
+- Registered tools: 14
+- Connection initialization: successful
+- Tool discovery: successful
+- Restaurant and menu retrieval: successful
+- Cart management: successful
+- Unapproved order placement: correctly rejected
+- Approved order placement: successful
+- Live order tracking: successful
+
+### Regression Testing
+
+- Backend: 250 tests passed
+- Frontend: 36 tests passed
+- Total: 286 automated tests passed
+
+### Remaining Deployment Considerations
+
+- Public HTTPS endpoint and ingress configuration.
+- Production rate limiting.
+- Supported Node.js runtime upgrade.
+- Container vulnerability scanning.
