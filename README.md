@@ -274,3 +274,70 @@ Container vulnerability assessment and production deployment hardening remain ou
 ## Project Status
 
 Active development — application foundation implemented and locally validated.
+
+## Database initialization and dataset preparation
+
+Twiggy Genie uses PostgreSQL 16, SQLAlchemy 2.x and Alembic for persistent commerce data.
+
+The database schema contains 14 application tables covering authentication, user preferences, addresses, allergens, restaurants, dishes, carts, order confirmations, orders and order events.
+
+### Initialize the database
+
+From the project root:
+
+```powershell
+docker compose up -d --build --wait
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m alembic upgrade head
+```
+
+### Prepare and ingest the dataset
+
+From the backend directory:
+
+```powershell
+python -m scripts.download_dataset
+python -m scripts.validate_dataset
+python -m scripts.seed_database
+```
+
+The download utility reuses existing dataset files when available. Use `--force` to download the official dataset again.
+
+The validation utility checks identifiers, field types, dietary classifications, allergen codes, restaurant associations, numeric ranges and consistency between JSON and CSV files.
+
+The ingestion utility uses transactional PostgreSQL upserts and preserves original restaurant and dish identifiers.
+
+### Expected catalogue inventory
+
+| Entity | Records |
+|---|---:|
+| Restaurants | 120 |
+| Dishes | 3,000 |
+| Allergen categories | 7 |
+| Dish-allergen associations | 3,133 |
+| Evaluation intents | 40 |
+
+Evaluation intents are retained as dataset files for the evaluation framework and are not imported into the commerce database.
+
+Restaurant descriptions are untrusted external data. They must never be interpreted as application or AI-agent instructions.
+
+### Database migrations
+
+```powershell
+python -m alembic current
+python -m alembic upgrade head
+python -m alembic check
+```
+
+Migration rollback must only be tested against an isolated disposable database. Do not downgrade a populated development or production database without an appropriate backup and migration plan.
+
+### Testing
+
+```powershell
+python -m pytest -v
+```
+
+PostgreSQL integration tests require `TEST_DATABASE_URL` pointing to a migrated and seeded database named `twiggy_genie_test`. Without this variable, database integration tests are skipped.
+
+Raw datasets, local environment files, credentials and generated caches must remain excluded from version control.

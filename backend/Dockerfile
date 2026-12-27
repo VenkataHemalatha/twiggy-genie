@@ -30,6 +30,9 @@ RUN python -m pip install \
 
 # Copy application source code
 COPY --chown=appuser:appgroup app ./app
+COPY alembic ./alembic
+COPY alembic.ini ./alembic.ini
+COPY scripts ./scripts
 
 # Run application without root privileges
 USER appuser
