@@ -595,3 +595,11 @@ MCP SDK over Streamable HTTP.
 - Production rate limiting.
 - Supported Node.js runtime upgrade.
 - Container vulnerability scanning.
+
+# Genie agent
+
+Authenticated conversation creation and SSE turns use the existing MCP server and per-user bearer tokens. Groq GPT-OSS 120B supplies read-only tool selection; common cart and checkout intents use deterministic routing. Explicit approval is separate from chat, and totals above INR 2000 require two stages. Commerce validates saved dietary restrictions, budget, and confirmation snapshots. Recognized conversational allergens are retained for the conversation and checked before preview and approval. Catalogue declarations cannot guarantee absence of cross-contamination.
+
+Configure GENIE_LLM_BASE_URL, GENIE_LLM_API_KEY, GENIE_LLM_MODEL and GENIE_MCP_URL in private backend/.env. Never commit credentials. Conversation state is in memory, expires after one hour and is lost on restart. Conversational allergy recognition is limited to supported English patterns and is not a substitute for saved profile restrictions; external MCP clients do not share conversation state. Provider retry is bounded to one retry for supported Retry-After values up to eight seconds. SSE events are supported; incremental delivery timing has not been measured. Complex language and injection resistance require further evaluation. External MCP approval is client attestation, not independent proof of human consent.
+
+Before final hardening: 261 backend and 36 frontend tests passed, plus 17 live scenarios. The final hardening adds 11 offline tests; run the full local regression before publication. The live acceptance script's counters had a scope bug; individual results showed ten passes. No claim of comprehensive safety or production readiness is made.

@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.agent.routes import router as genie_router
 from app.api.routes import (
     addresses,
     auth,
@@ -142,4 +143,6 @@ app.include_router(
 app.include_router(commerce.router, prefix=settings.api_prefix)
 
 # Mount last so existing REST routes retain priority.
+app.include_router(genie_router, prefix=settings.api_prefix)
+
 app.mount("/", mcp_app)
