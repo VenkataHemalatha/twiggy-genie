@@ -5,12 +5,18 @@ from decimal import Decimal
 from math import asin, ceil, cos, radians, sin, sqrt
 from uuid import uuid4
 
-from fastapi import HTTPException
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import delete, func, insert, select, update
 
 from app.core.config import get_settings
 from app.core.database import Base
+from app.services.safety_policy import (
+    compatible,
+    dish_projection,
+    reject,
+    require_dish,
+    restaurant_projection,
+)
 from app.services.user_service import invalidate_confirmations, lock_user
 
 T = Base.metadata.tables
@@ -32,7 +38,7 @@ R, D, C, I, P, A, F, O, L, E = (
 
 
 def fail(message, status=409):
-    raise HTTPException(status, message)
+    reject(message, status)
 
 
 def one(s, query):
@@ -60,12 +66,7 @@ def profile(s, uid):
 
 
 def eligible(diet, veg, jain, restricted, declared):
-    return (
-        diet == "nonveg"
-        or (diet == "eggetarian" and veg in ("veg", "egg"))
-        or (diet == "veg" and veg == "veg")
-        or (diet == "jain" and veg == "veg" and jain)
-    ) and not set(restricted).intersection(declared)
+    return compatible(diet, veg, jain, restricted, declared)
 
 
 def eta(r, a, prep):
@@ -95,7 +96,7 @@ def dish(s, did, p):
     d["eligible"] = eligible(
         p["diet"], d["veg_type"], d["jain_friendly"], p["allergens"], d["allergens"]
     )
-    return d
+    return dish_projection(d)
 
 
 def restaurant(s, rid):
@@ -103,7 +104,7 @@ def restaurant(s, rid):
     if not r:
         fail("Restaurant not found", 404)
     r.pop("description", None)
-    return r
+    return restaurant_projection(r)
 
 
 def active(s, uid, create=False):
@@ -123,6 +124,8 @@ def cart_view(s, uid, c=None, validate=False):
     if c:
         for i in rows(s, select(I).where(I.c.cart_id == c["id"]).order_by(I.c.dish_id)):
             d = dish(s, i["dish_id"], p)
+            if validate:
+                require_dish(p, d)
             if validate and (not d["eligible"] or not d["is_available"]):
                 fail("Dish violates preferences or is unavailable")
             line = d["price"] * i["quantity"]
@@ -180,6 +183,7 @@ def mutate(s, uid, action, payload=None, item_id=None):
         p = profile(s, uid)
         d = dish(s, payload.dish_id, p)
         r = restaurant(s, d["restaurant_id"])
+        require_dish(p, d)
         if (
             not d["eligible"]
             or not d["is_available"]
@@ -214,6 +218,8 @@ def mutate(s, uid, action, payload=None, item_id=None):
             s.execute(delete(I).where(I.c.id == item_id))
         else:
             d = dish(s, i["dish_id"], profile(s, uid))
+            if payload.quantity > i["quantity"]:
+                require_dish(profile(s, uid), d)
             if payload.quantity > i["quantity"] and (
                 not d["eligible"]
                 or not d["is_available"]
@@ -298,6 +304,11 @@ def checked(s, uid, fid):
     if not c or c["id"] != f["cart_id"] or c["version"] != f["cart_version"]:
         fail("Cart changed")
     v, p, snap = snapshot(s, uid, c)
+    if (
+        v["address"]["id"] != f["address_id"]
+        or v["address"]["version"] != f["address_version"]
+    ):
+        reject("Preview changed; request a new preview")
     if p["version"] != f["profile_version"] or snap != f["cart_snapshot"]:
         fail("Preview changed; request a new preview")
     return f, c, v, p, now

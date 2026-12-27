@@ -509,3 +509,6 @@ The initial Phase 4 validation recorded:
 ### Limitations
 
 Orders and delivery operations are simulated. Declared allergen information does not guarantee the absence of cross-contamination. Comprehensive adversarial guardrail validation and autonomous-agent authorization are addressed in subsequent implementation phases.
+## Phase 5 - Safety guardrails
+
+See [Phase 5 implementation and safety boundaries](PHASE5.md).
